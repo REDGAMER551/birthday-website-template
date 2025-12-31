@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Page</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Start Page -->
+    <div id="startPage">
+        <div class="start-container">
+            <div class="start-header">
+                <h1>✨ Your Adventure Awaits ✨</h1>
+            </div>
+
+            <div class="start-content">
+                <p class="start-intro">
+                    Welcome to your special day adventure! Add your own personalized greeting here.
+                </p>
+
+                <div class="start-divider"></div>
+
+                <p class="start-description">
+                    This is where you can add a custom message for your loved one. Describe the adventure
+                    you've planned, share your excitement, or write a heartfelt note. You can customize
+                    this text to make it personal and meaningful for your celebration.
+                </p>
+
+                <div class="mystery-box">
+                    <div class="mystery-icon">🎁</div>
+                    <p class="mystery-text">
+                        Add your custom message here to set the tone for the adventure ahead!
+                    </p>
+                </div>
+
+                <p class="start-hint">
+                    Click the gift box below to reveal a surprise (customize this section as needed).
+                </p>
+
+                <!-- Optional: Remove this gift box section or replace the image with your own -->
+                <!-- <div class="gift-box-container">
+                    <div class="gift-box" id="giftBox" onclick="openGiftBox()">
+                        <div class="gift-lid">
+                            <div class="gift-bow">🎀</div>
+                        </div>
+                        <div class="gift-body">
+                            <div class="gift-ribbon-vertical"></div>
+                        </div>
+                        <p class="gift-label">Click me!</p>
+                    </div>
+                </div> -->
+
+                <button class="start-game-btn" onclick="startAdventure()">
+                    Start Your Day
+                </button>
+
+                <div class="start-note">
+                    <small>💡 Keep your eyes open and your heart ready. This day was made for you.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Gift box functionality removed - customize as needed
+
+        // Start adventure function - unlocks and navigates to makan page
+        async function startAdventure() {
+            const btn = document.querySelector('.start-game-btn');
+            btn.textContent = 'Loading your adventure...';
+            btn.style.background = '#c595ad';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/unlock-page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        page: 'makan',
+                        answer: 'restaurant'  // Answer to unlock makan
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Navigate to makan page
+                    setTimeout(() => {
+                        window.location.href = result.next_url;
+                    }, 1000);
+                } else {
+                    alert('Error: ' + result.error);
+                    btn.textContent = 'Begin Your Adventure';
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error unlocking page:', error);
+                alert('Failed to proceed. Please try again.');
+                btn.textContent = 'Begin Your Adventure';
+                btn.style.background = '';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

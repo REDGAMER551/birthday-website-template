@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  # Flask Application
+  web:
+    build: .
+    container_name: birthday-template-web
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-change-this-secret-key-in-production}
+      - PASSCODE=${PASSCODE:-0000}
+    volumes:
+      - ./uploads:/app/uploads           # Photo storage
+      - ./photos_db.json:/app/photos_db.json  # Photo metadata database
+    networks:
+      - birthday-network
+    restart: unless-stopped
+
+networks:
+  birthday-network:
+    driver: bridge
+
+volumes:
+  photo_uploads:
+    driver: local

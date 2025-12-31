@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity 4</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Shop Page -->
+    <div id="shopPage">
+        <div class="shop-container">
+            <div class="shop-header">
+                <div class="shop-emoji">🎯</div>
+                <h1>Activity 4</h1>
+            </div>
+
+            <div class="shop-content">
+                <!-- Optional: Customize this brand/activity section -->
+                <div class="uniqlo-logo-section">
+                    <h2 class="uniqlo-title">Activity Name</h2>
+                    <p class="uniqlo-tagline">Add your tagline here (e.g., "UNIQLO - LifeWear", "Strike Bowling - Fun for All")</p>
+                </div>
+
+                <!-- Optional: Gift/Surprise Section -->
+                <div class="gift-card-section">
+                    <div class="gift-card-icon">🎁</div>
+                    <h2 class="gift-card-title">Special Surprise!</h2>
+                    <p class="gift-card-message">
+                        Add your surprise message here! (e.g., "You have a gift card waiting!", "Free entry included!", "Drinks on me!")
+                    </p>
+                </div>
+
+                <!-- Customize these icons for your activity! -->
+                <div class="shop-decoration">
+                    <span class="shop-icon">⭐</span>
+                    <span class="shop-icon">✨</span>
+                    <span class="shop-icon">🎉</span>
+                </div>
+
+                <div class="shop-divider">✨</div>
+
+                <p class="shop-subtitle">
+                    Your final destination:
+                </p>
+
+                <div class="location-box uniqlo-location">
+                    <div class="location-icon">📍</div>
+                    <h2 class="location-name">Activity Name Here</h2>
+                    <p class="location-place">Add location details here (e.g., "UNIQLO Orchard", "Times Square Mall", "Central Shopping District")</p>
+
+                    <!-- Add your own activity image here -->
+                    <!-- <div class="uniqlo-image-container">
+                        <img src="{{ url_for('static', filename='images/your-image.webp') }}" alt="Activity Image" class="uniqlo-image">
+                    </div> -->
+                </div>
+
+                <!-- Optional: Add a personal quote or message -->
+                <div class="memory-quote-box uniqlo-quote">
+                    <div class="quote-icon">💝</div>
+                    <p class="memory-quote">
+                        "Add your custom message here! Encourage them to enjoy this final activity!"
+                    </p>
+                    <p class="quote-author">- [Your Name]</p>
+                </div>
+
+                <p class="shop-footer">
+                    Add a closing message here! (e.g., "Enjoy your shopping!", "Have fun!", "Make some memories!")
+                </p>
+
+                <!-- End Day Section -->
+                <div class="end-day-section">
+                    <div class="end-day-divider">✨</div>
+                    <div class="end-day-box">
+                        <div class="end-day-icon">🌙</div>
+                        <h2 class="end-day-title">Ready to End the Day?</h2>
+                        <p class="end-day-message">
+                            What an amazing birthday celebration! Let's take a look back at all the wonderful memories we've created today.
+                        </p>
+                        <button onclick="goToGallery()" class="btn-end-day">
+                            <span class="btn-icon">📸</span>
+                            <span class="btn-text">View Today's Gallery</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Add floating animation to shop icons
+        const shopIcons = document.querySelectorAll('.shop-icon');
+        shopIcons.forEach((icon, index) => {
+            icon.style.animationDelay = (index * 0.3) + 's';
+        });
+
+        // Add animation to feature cards
+        const featureCards = document.querySelectorAll('.feature-card');
+        featureCards.forEach((card, index) => {
+            card.style.animationDelay = (index * 0.2) + 's';
+        });
+
+        // Navigate to gallery page with API unlock
+        async function goToGallery() {
+            try {
+                const response = await fetch('/api/unlock-page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        page: 'gallery',
+                        answer: 'final'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    window.location.href = result.next_url;
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error unlocking page:', error);
+                alert('Failed to proceed. Please try again.');
+            }
+        }
+    </script>
+
+    <style>
+        /* UNIQLO Brand Colors - Red and White */
+        .uniqlo-logo-section {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.3);
+        }
+
+        .uniqlo-title {
+            font-size: 3rem;
+            font-weight: bold;
+            letter-spacing: 0.2rem;
+            margin: 0;
+            text-transform: uppercase;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .uniqlo-tagline {
+            font-size: 1.1rem;
+            margin: 0.5rem 0 0 0;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        /* Gift Card Section */
+        .gift-card-section {
+            background: linear-gradient(135deg, #fff9f0 0%, #ffe8cc 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem 0;
+            border: 3px solid #ffb84d;
+            box-shadow: 0 10px 30px rgba(255, 184, 77, 0.2);
+        }
+
+        .gift-card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .gift-card-title {
+            font-size: 2rem;
+            color: #d4380d;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .gift-card-message {
+            font-size: 1.2rem;
+            color: #666;
+            line-height: 1.8;
+            margin: 1rem 0;
+        }
+
+        /* UNIQLO Location Box */
+        .uniqlo-location {
+            background: white;
+            border: 3px solid #ff0000;
+        }
+
+        .uniqlo-image-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 1.5rem auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(255, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .uniqlo-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            transition: transform 0.3s ease;
+        }
+
+        .uniqlo-image:hover {
+            transform: scale(1.02);
+        }
+
+        .uniqlo-stores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .store-item {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            color: #cc0000;
+            font-weight: 600;
+            border: 2px solid #ff0000;
+            transition: all 0.3s ease;
+        }
+
+        .store-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.2);
+        }
+
+        /* Features Section */
+        .uniqlo-features {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .features-title {
+            text-align: center;
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+            border: 2px solid #ff0000;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 0, 0, 0.2);
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+        }
+
+        .feature-card:hover .feature-icon,
+        .feature-card:hover .feature-name {
+            color: white;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-name {
+            font-size: 1rem;
+            color: #cc0000;
+            font-weight: 600;
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        /* Quote Box Styling */
+        .memory-quote-box {
+            background: #fff;
+            border-left: 4px solid #ff69b4;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .uniqlo-quote {
+            background: linear-gradient(135deg, #fff9f0 0%, #ffe8cc 100%);
+            border-left: 4px solid #ff0000;
+        }
+
+        .quote-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .memory-quote {
+            font-size: 1.2rem;
+            font-style: italic;
+            color: #333;
+            line-height: 1.8;
+            margin: 1rem 0;
+        }
+
+        .quote-author {
+            text-align: right;
+            color: #999;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Visit Link Box */
+        .visit-link-box {
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .visit-text {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .visit-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .visit-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 0, 0, 0.4);
+        }
+
+        /* End Day Section */
+        .end-day-section {
+            margin: 3rem 0 2rem 0;
+        }
+
+        .end-day-divider {
+            text-align: center;
+            font-size: 2rem;
+            margin: 2rem 0 1.5rem 0;
+        }
+
+        .end-day-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .end-day-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .end-day-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .end-day-message {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin: 1rem 0 2rem 0;
+            opacity: 0.95;
+        }
+
+        .btn-end-day {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: white;
+            color: #667eea;
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-end-day:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-end-day .btn-icon {
+            font-size: 1.5rem;
+        }
+
+        .btn-end-day .btn-text {
+            font-size: 1.1rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .uniqlo-title {
+                font-size: 2rem;
+            }
+
+            .gift-card-title {
+                font-size: 1.6rem;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .uniqlo-stores {
+                grid-template-columns: 1fr;
+            }
+
+            .uniqlo-image-container {
+                margin: 1rem auto;
+            }
+
+            .end-day-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .end-day-title {
+                font-size: 1.6rem;
+            }
+
+            .end-day-message {
+                font-size: 1rem;
+            }
+
+            .btn-end-day {
+                padding: 0.8rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .btn-end-day .btn-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</body>
+</html>

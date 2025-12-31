@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Gallery</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Gallery Page -->
+    <div id="galleryPage">
+        <div class="gallery-container">
+            <div class="gallery-header">
+                <div class="gallery-emoji">🎉</div>
+                <h1>Memory Gallery</h1>
+                <p class="gallery-subtitle">All the wonderful moments captured during your adventure!</p>
+            </div>
+
+            <div class="gallery-content">
+                <!-- Download All Button -->
+                {% if all_photos %}
+                <div class="download-all-section">
+                    <button id="downloadAllBtn" class="btn-download-all">
+                        <span class="btn-icon">📥</span>
+                        <span class="btn-text">Download All Photos</span>
+                    </button>
+                </div>
+                {% endif %}
+
+                <!-- Photo Sections by Page -->
+                {% if makan_photos %}
+                <div class="photo-section">
+                    <h2 class="section-title">
+                        <span class="section-emoji">🍽️</span>
+                        Makan Time
+                    </h2>
+                    <div class="gallery-grid">
+                        {% for photo in makan_photos %}
+                        <div class="gallery-item">
+                            <img src="{{ photo.url }}" alt="Makan memory" loading="lazy">
+                            <div class="gallery-overlay">
+                                <button class="btn-download-photo" data-url="{{ photo.url }}" data-filename="{{ photo.filename }}">
+                                    <span class="download-icon">📥</span>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if icecream_photos %}
+                <div class="photo-section">
+                    <h2 class="section-title">
+                        <span class="section-emoji">🍦</span>
+                        Ice Cream Adventure
+                    </h2>
+                    <div class="gallery-grid">
+                        {% for photo in icecream_photos %}
+                        <div class="gallery-item">
+                            <img src="{{ photo.url }}" alt="Ice cream memory" loading="lazy">
+                            <div class="gallery-overlay">
+                                <button class="btn-download-photo" data-url="{{ photo.url }}" data-filename="{{ photo.filename }}">
+                                    <span class="download-icon">📥</span>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if picture_photos %}
+                <div class="photo-section">
+                    <h2 class="section-title">
+                        <span class="section-emoji">📸</span>
+                        Photobooth Moments
+                    </h2>
+                    <div class="gallery-grid">
+                        {% for photo in picture_photos %}
+                        <div class="gallery-item">
+                            <img src="{{ photo.url }}" alt="Photobooth memory" loading="lazy">
+                            <div class="gallery-overlay">
+                                <button class="btn-download-photo" data-url="{{ photo.url }}" data-filename="{{ photo.filename }}">
+                                    <span class="download-icon">📥</span>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if not all_photos %}
+                <div class="no-photos-message">
+                    <div class="no-photos-icon">📸</div>
+                    <h2>No Photos Yet</h2>
+                    <p>Start your adventure and create some memories!</p>
+                </div>
+                {% endif %}
+
+                <!-- Final Message Box -->
+                <div class="birthday-message-box">
+                    <div class="birthday-icon">🎂</div>
+                    <h2 class="birthday-title">Congratulations!</h2>
+                    <p class="birthday-text">
+                        You've completed the adventure! Add your own heartfelt message here to celebrate
+                        this special occasion with your loved one.
+                    </p>
+                    <p class="birthday-text">
+                        These photos will forever capture the joy and happiness of this memorable day.
+                        Customize this message to make it truly special and personal!
+                    </p>
+                    <p class="birthday-signature">- Your Name Here 💕</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Download single photo
+        document.querySelectorAll('.btn-download-photo').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const url = e.currentTarget.getAttribute('data-url');
+                const filename = e.currentTarget.getAttribute('data-filename');
+
+                try {
+                    const response = await fetch(url);
+                    const blob = await response.blob();
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(downloadUrl);
+                    document.body.removeChild(a);
+                } catch (error) {
+                    console.error('Download failed:', error);
+                    alert('Failed to download photo');
+                }
+            });
+        });
+
+        // Download all photos
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+        if (downloadAllBtn) {
+            downloadAllBtn.addEventListener('click', async () => {
+                const photos = document.querySelectorAll('.btn-download-photo');
+                const totalPhotos = photos.length;
+
+                downloadAllBtn.disabled = true;
+                downloadAllBtn.innerHTML = '<span class="btn-icon">⏳</span><span class="btn-text">Downloading...</span>';
+
+                let downloadedCount = 0;
+
+                for (const btn of photos) {
+                    const url = btn.getAttribute('data-url');
+                    const filename = btn.getAttribute('data-filename');
+
+                    try {
+                        const response = await fetch(url);
+                        const blob = await response.blob();
+                        const downloadUrl = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = downloadUrl;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(downloadUrl);
+                        document.body.removeChild(a);
+
+                        downloadedCount++;
+                        downloadAllBtn.innerHTML = `<span class="btn-icon">📥</span><span class="btn-text">Downloading ${downloadedCount}/${totalPhotos}...</span>`;
+
+                        // Small delay between downloads to avoid overwhelming the browser
+                        await new Promise(resolve => setTimeout(resolve, 300));
+                    } catch (error) {
+                        console.error('Download failed:', error);
+                    }
+                }
+
+                downloadAllBtn.disabled = false;
+                downloadAllBtn.innerHTML = '<span class="btn-icon">✅</span><span class="btn-text">Download Complete!</span>';
+
+                setTimeout(() => {
+                    downloadAllBtn.innerHTML = '<span class="btn-icon">📥</span><span class="btn-text">Download All Photos</span>';
+                }, 3000);
+            });
+        }
+
+        // Add stagger animation to gallery items
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        galleryItems.forEach((item, index) => {
+            item.style.animationDelay = (index * 0.1) + 's';
+        });
+    </script>
+
+    <style>
+        #galleryPage {
+            min-height: 100vh;
+            padding: 6rem 1rem 2rem 1rem;
+        }
+
+        .gallery-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .gallery-emoji {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .gallery-header h1 {
+            font-size: 2.5rem;
+            color: #333;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .gallery-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin: 0.5rem 0;
+        }
+
+        /* Download All Section */
+        .download-all-section {
+            text-align: center;
+            margin: 2rem 0 3rem 0;
+        }
+
+        .btn-download-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-download-all:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-download-all:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-download-all .btn-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Photo Sections */
+        .photo-section {
+            margin: 3rem 0;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-emoji {
+            font-size: 2rem;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+            background: white;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        .btn-download-photo {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-download-photo:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .download-icon {
+            font-size: 1.5rem;
+        }
+
+        /* No Photos Message */
+        .no-photos-message {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .no-photos-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .no-photos-message h2 {
+            font-size: 2rem;
+            color: #666;
+            margin: 1rem 0;
+        }
+
+        .no-photos-message p {
+            font-size: 1.2rem;
+            color: #999;
+        }
+
+        /* Birthday Message */
+        .birthday-message-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            color: white;
+            margin: 4rem 0 2rem 0;
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);
+        }
+
+        .birthday-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .birthday-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .birthday-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin: 1rem 0;
+            opacity: 0.95;
+        }
+
+        .birthday-signature {
+            font-size: 1.3rem;
+            font-style: italic;
+            margin-top: 2rem;
+            font-weight: 600;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            #galleryPage {
+                padding: 5rem 0.5rem 1rem 0.5rem;
+            }
+
+            .gallery-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .gallery-subtitle {
+                font-size: 1rem;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1rem;
+            }
+
+            .gallery-item img {
+                height: 200px;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .btn-download-all {
+                padding: 0.8rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .birthday-title {
+                font-size: 1.8rem;
+            }
+
+            .birthday-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</body>
+</html>

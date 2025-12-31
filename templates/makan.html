@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time to Makan!</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Makan Page -->
+    <div id="makanPage">
+        <div class="makan-container">
+            <div class="makan-header">
+                <div class="plate-emoji">🍽️</div>
+                <h1>It's Makan Time!</h1>
+            </div>
+
+            <div class="makan-content">
+                <div class="food-decoration">
+                    <span class="food-icon">🍜</span>
+                    <span class="food-icon">🍰</span>
+                    <span class="food-icon">🥗</span>
+                </div>
+
+                <p class="makan-message">
+                    Hope you enjoy your meal here!
+                </p>
+
+                <div class="makan-divider">✨</div>
+
+                <p class="makan-subtitle">
+                    Since you opened the website while eating, remember to take picture together to unlock the next riddle.
+                </p>
+
+                <div class="bon-appetit">
+                    <span class="sparkle">✨</span>
+                    Bon Appétit!
+                    <span class="sparkle">✨</span>
+                </div>
+
+                <div class="continue-hint">
+                    <p>Your adventure continues after this delicious break...</p>
+                </div>
+
+                <!-- Photo Upload Section -->
+                <div class="photo-upload-section">
+                    <div class="camera-icon-big">📸</div>
+                    <h2 class="upload-title">Capture the Moment!</h2>
+                    <p class="upload-subtitle">Upload your delicious memory here ✨</p>
+
+                    <!-- Upload Area -->
+                    <div class="upload-container">
+                        <input type="file" id="photoInput" accept="image/*" multiple style="display: none;">
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-icon">🎨</div>
+                            <p class="upload-text">Click or drag your photos here</p>
+                            <p class="upload-hint">JPG, PNG, GIF or WEBP (Max 10MB each) • Multiple files supported</p>
+                        </div>
+                    </div>
+
+                    <!-- Preview Area -->
+                    <div class="preview-container" id="previewContainer" style="display: none;">
+                        <div class="preview-header">
+                            <h3>Your Beautiful Photo! 💝</h3>
+                            <button class="btn-remove" id="removeBtn">Remove</button>
+                        </div>
+                        <div class="preview-image-wrapper">
+                            <img id="previewImage" src="" alt="Preview">
+                            <div class="photo-frame"></div>
+                        </div>
+                        <button class="btn-upload" id="uploadBtn">
+                            <span class="upload-btn-text">Upload Photo ✨</span>
+                            <span class="upload-btn-loading" style="display: none;">
+                                <span class="spinner"></span> Uploading...
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- Success Message -->
+                    <div class="success-message" id="successMessage" style="display: none;">
+                        <div class="success-icon">🎉</div>
+                        <p class="success-text">Wow! Your photo is amazing! 🌟</p>
+                        <p class="success-subtext">Memory saved successfully!</p>
+                    </div>
+
+                    <!-- Gallery of uploaded photos -->
+                    <div class="photo-gallery" id="photoGallery">
+                        {% if photos and photos|length > 0 %}
+                        <h3 class="gallery-title">Your Memories 💕</h3>
+                        <div class="gallery-grid">
+                            {% for photo in photos %}
+                            <div class="gallery-item" data-filename="{{ photo.filename }}">
+                                <img src="{{ photo.url }}" alt="Uploaded memory">
+                                <div class="gallery-overlay">
+                                    <span class="heart-icon">💖</span>
+                                </div>
+                                <button class="btn-delete-photo" data-filename="{{ photo.filename }}" title="Delete photo">
+                                    <span class="delete-icon">🗑️</span>
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Riddle Section -->
+                <div class="riddle-section" id="riddleSection">
+                    <!-- Locked State -->
+                    <div class="riddle-locked" id="riddleLocked">
+                        <div class="lock-emoji">🔒</div>
+                        <h2 class="lock-title">Locked</h2>
+                        <p class="lock-subtitle">Upload at least one photo to unlock the next clue!</p>
+                    </div>
+
+                    <!-- Unlocked State -->
+                    <div class="riddle-unlocked" id="riddleUnlocked" style="display: none;">
+                        <div class="riddle-header">
+                            <div class="unlock-emoji">🔓</div>
+                            <h2 class="riddle-title">Wonderful!!!!</h2>
+                            <p class="riddle-subtitle">Now onto the next location, here is your riddle:</p>
+                        </div>
+
+                        <div class="riddle-box">
+                            <div class="riddle-icon">🤔</div>
+                            <p class="riddle-text">
+                                Add your own riddle here! Make it fun and personal.<br>
+                                You can add multiple lines to create a challenging puzzle.<br>
+                                The answer should lead to your next location or activity.
+                            </p>
+                            <p class="riddle-hint">💡 Tip: The answer is set in app.py (line 504) - currently "museum"</p>
+                        </div>
+
+                        <div class="riddle-input-container">
+                            <input type="text" id="riddleAnswer" placeholder="Type your answer here..." class="riddle-input">
+                            <button id="submitAnswer" class="btn-submit-answer">Submit Answer ✨</button>
+                        </div>
+
+                        <!-- Correct Answer Message -->
+                        <div class="correct-message" id="correctMessage" style="display: none;">
+                            <div class="correct-icon">🎉</div>
+                            <p class="correct-text">Correct!</p>
+                            <p class="correct-subtext">But we are not going for an ordinary dessert...</p>
+                            <button onclick="goToNextLocation()" class="btn-next-location">
+                                Next location is... 🍦
+                            </button>
+                        </div>
+
+                        <!-- Wrong Answer Message -->
+                        <div class="wrong-message" id="wrongMessage" style="display: none;">
+                            <p class="wrong-text">Not quite! Try again 😊</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="closing-message">
+                    <p class="close-text">You can close this for now.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Add floating animation to food icons
+        const foodIcons = document.querySelectorAll('.food-icon');
+        foodIcons.forEach((icon, index) => {
+            icon.style.animationDelay = (index * 0.3) + 's';
+        });
+
+        // Photo Upload Functionality
+        const photoInput = document.getElementById('photoInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const removeBtn = document.getElementById('removeBtn');
+        const successMessage = document.getElementById('successMessage');
+        const photoGallery = document.getElementById('photoGallery');
+
+        let selectedFiles = [];
+
+        // Riddle lock/unlock elements
+        const riddleLocked = document.getElementById('riddleLocked');
+        const riddleUnlocked = document.getElementById('riddleUnlocked');
+
+        // Check if there are already uploaded photos on page load
+        function checkRiddleUnlock() {
+            const galleryGrid = photoGallery.querySelector('.gallery-grid');
+            const hasPhotos = galleryGrid && galleryGrid.children.length > 0;
+
+            if (hasPhotos) {
+                unlockRiddle();
+            }
+        }
+
+        // Unlock riddle with animation
+        function unlockRiddle() {
+            if (riddleUnlocked.style.display === 'none') {
+                // Hide locked state
+                riddleLocked.style.transition = 'all 0.5s ease';
+                riddleLocked.style.opacity = '0';
+                riddleLocked.style.transform = 'scale(0.8)';
+
+                setTimeout(() => {
+                    riddleLocked.style.display = 'none';
+
+                    // Show unlocked state
+                    riddleUnlocked.style.display = 'block';
+                    riddleUnlocked.style.opacity = '0';
+                    riddleUnlocked.style.transform = 'scale(0.8)';
+
+                    setTimeout(() => {
+                        riddleUnlocked.style.transition = 'all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                        riddleUnlocked.style.opacity = '1';
+                        riddleUnlocked.style.transform = 'scale(1)';
+                    }, 50);
+                }, 500);
+            }
+        }
+
+        // Check on page load
+        checkRiddleUnlock();
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => {
+            photoInput.click();
+        });
+
+        // Drag and drop handlers
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+
+            const files = Array.from(e.dataTransfer.files);
+            if (files.length > 0) {
+                handleFileSelect(files);
+            }
+        });
+
+        // File input change
+        photoInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(Array.from(e.target.files));
+            }
+        });
+
+        // Handle file selection
+        function handleFileSelect(files) {
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+            selectedFiles = [];
+
+            // Validate all files
+            for (const file of files) {
+                if (!validTypes.includes(file.type)) {
+                    alert(`${file.name} is not a valid image file. Allowed: JPG, PNG, GIF, WEBP`);
+                    continue;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    alert(`${file.name} is too large! Maximum size is 10MB.`);
+                    continue;
+                }
+
+                selectedFiles.push(file);
+            }
+
+            if (selectedFiles.length === 0) {
+                return;
+            }
+
+            // Show preview of first file
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                uploadArea.style.display = 'none';
+                previewContainer.style.display = 'block';
+
+                // Update header text
+                const headerText = previewContainer.querySelector('h3');
+                if (selectedFiles.length > 1) {
+                    headerText.textContent = `Your Beautiful Photos! 💝 (${selectedFiles.length} files)`;
+                } else {
+                    headerText.textContent = 'Your Beautiful Photo! 💝';
+                }
+
+                // Trigger animation
+                setTimeout(() => {
+                    previewContainer.classList.add('show');
+                }, 50);
+            };
+            reader.readAsDataURL(selectedFiles[0]);
+        }
+
+        // Remove photo
+        removeBtn.addEventListener('click', () => {
+            selectedFiles = [];
+            previewImage.src = '';
+            previewContainer.classList.remove('show');
+            setTimeout(() => {
+                previewContainer.style.display = 'none';
+                uploadArea.style.display = 'flex';
+            }, 300);
+        });
+
+        // Upload photo(s)
+        uploadBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+
+            // Show loading state
+            uploadBtn.disabled = true;
+            document.querySelector('.upload-btn-text').style.display = 'none';
+            document.querySelector('.upload-btn-loading').style.display = 'inline-flex';
+
+            let uploadedCount = 0;
+            let failedCount = 0;
+
+            try {
+                // Upload each file
+                for (const file of selectedFiles) {
+                    const formData = new FormData();
+                    formData.append('photo', file);
+                    formData.append('page', 'makan');  // Tag photos as makan page
+
+                    try {
+                        const response = await fetch('/upload-photo', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const data = await response.json();
+
+                        if (data.success) {
+                            uploadedCount++;
+                            // Add to gallery
+                            addPhotoToGallery(data.url, data.filename);
+                        } else {
+                            failedCount++;
+                            console.error(`Failed to upload ${file.name}:`, data.error);
+                        }
+                    } catch (error) {
+                        failedCount++;
+                        console.error(`Error uploading ${file.name}:`, error);
+                    }
+                }
+
+                // Hide preview
+                previewContainer.classList.remove('show');
+                setTimeout(() => {
+                    previewContainer.style.display = 'none';
+                }, 300);
+
+                // Show success message
+                const successText = successMessage.querySelector('.success-text');
+                if (uploadedCount > 0) {
+                    if (uploadedCount === 1) {
+                        successText.textContent = 'Wow! Your photo is amazing! 🌟';
+                    } else {
+                        successText.textContent = `Wow! ${uploadedCount} photos uploaded! 🌟`;
+                    }
+
+                    successMessage.style.display = 'block';
+                    setTimeout(() => {
+                        successMessage.classList.add('show');
+                    }, 50);
+
+                    // Reset after 3 seconds
+                    setTimeout(() => {
+                        successMessage.classList.remove('show');
+                        setTimeout(() => {
+                            successMessage.style.display = 'none';
+                            uploadArea.style.display = 'flex';
+                        }, 300);
+                    }, 3000);
+                }
+
+                if (failedCount > 0) {
+                    alert(`${failedCount} photo(s) failed to upload. Please try again.`);
+                }
+
+                // Reset file input
+                photoInput.value = '';
+                selectedFiles = [];
+
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Upload failed. Please try again.');
+            } finally {
+                // Reset button state
+                uploadBtn.disabled = false;
+                document.querySelector('.upload-btn-text').style.display = 'inline';
+                document.querySelector('.upload-btn-loading').style.display = 'none';
+            }
+        });
+
+        // Add photo to gallery dynamically
+        function addPhotoToGallery(photoUrl, filename) {
+            // Show gallery title if not visible
+            let galleryTitle = photoGallery.querySelector('.gallery-title');
+            if (!galleryTitle) {
+                galleryTitle = document.createElement('h3');
+                galleryTitle.className = 'gallery-title';
+                galleryTitle.textContent = 'Your Memories 💕';
+                photoGallery.appendChild(galleryTitle);
+            }
+
+            // Get or create gallery grid
+            let galleryGrid = photoGallery.querySelector('.gallery-grid');
+            if (!galleryGrid) {
+                galleryGrid = document.createElement('div');
+                galleryGrid.className = 'gallery-grid';
+                photoGallery.appendChild(galleryGrid);
+            }
+
+            // Create gallery item
+            const galleryItem = document.createElement('div');
+            galleryItem.className = 'gallery-item';
+            galleryItem.setAttribute('data-filename', filename);
+            galleryItem.innerHTML = `
+                <img src="${photoUrl}" alt="Uploaded memory">
+                <div class="gallery-overlay">
+                    <span class="heart-icon">💖</span>
+                </div>
+                <button class="btn-delete-photo" data-filename="${filename}" title="Delete photo">
+                    <span class="delete-icon">🗑️</span>
+                </button>
+            `;
+
+            // Add delete handler
+            const deleteBtn = galleryItem.querySelector('.btn-delete-photo');
+            deleteBtn.addEventListener('click', () => deletePhoto(filename, galleryItem));
+
+            // Add with animation
+            galleryItem.style.opacity = '0';
+            galleryItem.style.transform = 'scale(0.8)';
+            galleryGrid.appendChild(galleryItem);
+
+            setTimeout(() => {
+                galleryItem.style.transition = 'all 0.5s ease';
+                galleryItem.style.opacity = '1';
+                galleryItem.style.transform = 'scale(1)';
+            }, 50);
+
+            // Unlock riddle when first photo is added
+            unlockRiddle();
+        }
+
+        // Delete photo function
+        async function deletePhoto(filename, galleryItem) {
+            if (!confirm('Are you sure you want to delete this photo?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/delete-photo/${filename}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Animate removal
+                    galleryItem.style.transition = 'all 0.3s ease';
+                    galleryItem.style.opacity = '0';
+                    galleryItem.style.transform = 'scale(0.8)';
+
+                    setTimeout(() => {
+                        galleryItem.remove();
+
+                        // Hide gallery if no photos left
+                        const galleryGrid = photoGallery.querySelector('.gallery-grid');
+                        if (galleryGrid && galleryGrid.children.length === 0) {
+                            photoGallery.querySelector('.gallery-title')?.remove();
+                            galleryGrid.remove();
+                        }
+                    }, 300);
+                } else {
+                    alert('Failed to delete photo: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                alert('Failed to delete photo. Please try again.');
+            }
+        }
+
+        // Add delete handlers for existing photos
+        document.querySelectorAll('.btn-delete-photo').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const filename = e.currentTarget.getAttribute('data-filename');
+                const galleryItem = e.currentTarget.closest('.gallery-item');
+                deletePhoto(filename, galleryItem);
+            });
+        });
+
+        // Riddle Answer Validation
+        const riddleAnswerInput = document.getElementById('riddleAnswer');
+        const submitAnswerBtn = document.getElementById('submitAnswer');
+        const correctMessage = document.getElementById('correctMessage');
+        const wrongMessage = document.getElementById('wrongMessage');
+
+        // Valid answers for the riddle
+        const validAnswers = ['dessert', 'desserts', 'desert', 'deserts'];
+
+        submitAnswerBtn.addEventListener('click', checkAnswer);
+        riddleAnswerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        function checkAnswer() {
+            const answer = riddleAnswerInput.value.trim().toLowerCase();
+
+            if (validAnswers.includes(answer)) {
+                // Correct answer
+                wrongMessage.style.display = 'none';
+                correctMessage.style.display = 'block';
+
+                setTimeout(() => {
+                    correctMessage.classList.add('show');
+                }, 50);
+
+                riddleAnswerInput.disabled = true;
+                submitAnswerBtn.disabled = true;
+            } else {
+                // Wrong answer
+                wrongMessage.style.display = 'block';
+                setTimeout(() => {
+                    wrongMessage.classList.add('show');
+                }, 50);
+
+                // Shake animation
+                riddleAnswerInput.classList.add('shake');
+                setTimeout(() => {
+                    riddleAnswerInput.classList.remove('shake');
+                }, 500);
+
+                // Hide wrong message after 2 seconds
+                setTimeout(() => {
+                    wrongMessage.classList.remove('show');
+                    setTimeout(() => {
+                        wrongMessage.style.display = 'none';
+                    }, 300);
+                }, 2000);
+            }
+        }
+
+        // Go to next location - unlock and navigate to icecream page
+        async function goToNextLocation() {
+            try {
+                const response = await fetch('/api/unlock-page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        page: 'icecream',
+                        answer: 'museum'  // Answer to unlock icecream
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    window.location.href = result.next_url;
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error unlocking page:', error);
+                alert('Failed to proceed. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

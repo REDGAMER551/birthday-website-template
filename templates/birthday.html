@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Birthday Page -->
+    <div id="birthdayPage" style="display: block;">
+        <div class="birthday-container">
+            <div class="birthday-header">
+                <h1>Happy Birthday!</h1>
+            </div>
+
+            <!-- Optional: Add your own birthday image here -->
+            <!-- <div class="birthday-image">
+                <img src="{{ url_for('static', filename='images/your-image.jpg') }}" alt="Birthday Photo">
+            </div> -->
+
+            <div class="envelope-wrapper" id="envelopeWrapper" onclick="openEnvelope()">
+                <div class="envelope" id="envelope">
+                    <div class="envelope-flap"></div>
+                    <div class="envelope-back"></div>
+                    <div class="envelope-seal">💌</div>
+                </div>
+                <p class="envelope-label">Click to open</p>
+            </div>
+
+            <!-- Mini popup that appears from envelope -->
+            <div class="mini-popup" id="miniPopup">
+                <div class="mini-popup-content">
+                    <p>📜 Click me to read</p>
+                </div>
+            </div>
+
+            <!-- Full screen letter modal -->
+            <div class="letter-modal" id="letterModal">
+                <div class="letter-modal-content">
+                    <div class="vintage-letter-modal">
+                        <div class="letter-header">
+                            [Date Here]
+                        </div>
+
+                        <div class="letter-greeting">
+                            Dear [Name],
+                        </div>
+
+                        <div class="letter-content">
+Write your heartfelt birthday letter here! This is where you can express your feelings, share special memories, and make this day even more memorable.
+
+Add multiple paragraphs to share your thoughts, wishes, and appreciation for your loved one.
+
+This is your space to be creative, genuine, and loving. Make it personal and meaningful!
+
+Customize this letter to reflect your unique relationship and the special bond you share.
+                        </div>
+
+                        <div class="letter-signature">
+                            With love,<br>
+                            [Your Name]
+                        </div>
+
+                        <div class="letter-done-btn-container">
+                            <button onclick="closeLetterModal()" class="done-btn-modal">Done Reading</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Letter container that appears after reading -->
+            <div class="letter-container" id="letterContainer">
+                <div class="vintage-letter">
+                    <div class="letter-header">
+                        [Date Here]
+                    </div>
+
+                    <div class="letter-greeting">
+                        Dear [Name],
+                    </div>
+
+                    <div class="letter-content">
+Write your heartfelt birthday letter here! This is where you can express your feelings, share special memories, and make this day even more memorable.
+
+Add multiple paragraphs to share your thoughts, wishes, and appreciation for your loved one.
+
+This is your space to be creative, genuine, and loving. Make it personal and meaningful!
+
+Customize this letter to reflect your unique relationship and the special bond you share.
+                    </div>
+
+                    <div class="letter-signature">
+                        With love,<br>
+                        [Your Name]
+                    </div>
+
+                    <div class="letter-done-btn-container">
+                        <button onclick="unlockNextPage()" class="done-btn">Done Reading</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Envelope opening functionality
+        let envelopeOpened = false;
+        let miniPopupShown = false;
+
+        function openEnvelope() {
+            if (envelopeOpened) return;
+
+            const envelope = document.getElementById('envelope');
+            const envelopeWrapper = document.getElementById('envelopeWrapper');
+            const miniPopup = document.getElementById('miniPopup');
+
+            envelopeOpened = true;
+
+            // Open the envelope
+            envelope.classList.add('opened');
+            envelopeWrapper.style.pointerEvents = 'none';
+
+            // Get envelope position for mini popup
+            const envelopeRect = envelope.getBoundingClientRect();
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+            // Position mini popup relative to envelope
+            miniPopup.style.top = (envelopeRect.top + scrollTop - 80) + 'px';
+            miniPopup.style.left = envelopeRect.left + (envelopeRect.width / 2) + 'px';
+
+            // Show mini popup after envelope opens
+            setTimeout(() => {
+                miniPopup.classList.add('show');
+                miniPopupShown = true;
+            }, 800);
+        }
+
+        // Click mini popup to show full letter modal
+        document.addEventListener('DOMContentLoaded', function() {
+            const miniPopup = document.getElementById('miniPopup');
+            const letterModal = document.getElementById('letterModal');
+
+            miniPopup.addEventListener('click', function() {
+                if (miniPopupShown) {
+                    // Hide mini popup
+                    miniPopup.classList.remove('show');
+                    miniPopup.classList.add('hide');
+
+                    // Show letter modal
+                    setTimeout(() => {
+                        letterModal.classList.add('show');
+                        document.body.style.overflow = 'hidden';
+                    }, 300);
+                }
+            });
+        });
+
+        // Close letter modal and append letter to page
+        function closeLetterModal() {
+            const letterModal = document.getElementById('letterModal');
+            const letterContainer = document.getElementById('letterContainer');
+
+            // Close modal
+            letterModal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+
+            // Show letter in page
+            setTimeout(() => {
+                letterContainer.classList.add('show');
+                setTimeout(() => {
+                    letterContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }, 300);
+        }
+
+        // Unlock next page (start page) when done reading
+        async function unlockNextPage() {
+            try {
+                const response = await fetch('/api/unlock-page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        page: 'start'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Navigate to start page
+                    window.location.href = result.next_url;
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error unlocking page:', error);
+                alert('Failed to proceed. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

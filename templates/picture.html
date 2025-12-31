@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity 3</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Photobooth Page -->
+    <div id="picturePhotobooth">
+        <div class="photobooth-container">
+            <div class="photobooth-header">
+                <div class="photobooth-emoji">🎯</div>
+                <h1>Activity 3</h1>
+            </div>
+
+            <div class="photobooth-content">
+                <!-- Customize these icons for your activity! -->
+                <div class="photobooth-decoration">
+                    <span class="photobooth-icon">⭐</span>
+                    <span class="photobooth-icon">✨</span>
+                    <span class="photobooth-icon">🎉</span>
+                </div>
+
+                <p class="photobooth-message">
+                    Add your activity introduction here! (e.g., "Step into a vintage photobooth!", "Time for bowling!", "Let's explore the aquarium!")
+                </p>
+
+                <div class="photobooth-divider">✨</div>
+
+                <p class="photobooth-subtitle">
+                    Your next adventure awaits at...
+                </p>
+
+                <div class="location-box">
+                    <div class="location-icon">📍</div>
+                    <h2 class="location-name">Activity Name Here</h2>
+                    <p class="location-place">Add location details here (e.g., "Solace Studios, The Cathay", "Strike Bowling Alley", "Ocean Park")</p>
+                    <!-- Add your own location image here -->
+                    <!-- <div class="solace-image-container">
+                        <img src="{{ url_for('static', filename='images/your-image.jpg') }}" alt="Location Image" class="solace-image">
+                    </div> -->
+                    <p class="location-description">
+                        Add any special notes or personal messages about this location here!
+                    </p>
+                </div>
+
+                <!-- Optional: Customize this feature box for your activity -->
+                <div class="photobooth-feature-box">
+                    <div class="feature-badge">
+                        <span class="badge-icon">🎯</span>
+                        <span class="badge-text">Activity Feature/Theme</span>
+                    </div>
+                    <h2 class="photobooth-tagline">Add Your Activity Tagline</h2>
+                    <p class="photobooth-description">
+                        Add a fun description or personal message about this activity here!
+                    </p>
+                </div>
+
+                <!-- Optional: Add a personal quote -->
+                <div class="memory-quote-box vintage-quote">
+                    <div class="quote-icon">💭</div>
+                    <p class="memory-quote">
+                        "Add your own heartfelt quote here! Make it personal and meaningful for this special occasion."
+                    </p>
+                    <p class="quote-author">- [Your Name]</p>
+                </div>
+
+                <!-- Photo Upload Section -->
+                <div class="photo-upload-section" id="photoUploadSection">
+                    <div class="camera-icon-big">📷</div>
+                    <h2 class="upload-title">Upload Your Photos!</h2>
+                    <p class="upload-subtitle">Capture and share your memories from this activity</p>
+
+                    <div class="upload-container">
+                        <input type="file" id="photoInput" accept="image/*" multiple style="display: none;">
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-icon">📸</div>
+                            <p class="upload-text">Tap to upload photos</p>
+                            <p class="upload-hint">or drag and drop here</p>
+                        </div>
+                    </div>
+
+                    <!-- Preview Container -->
+                    <div class="preview-container" id="previewContainer" style="display: none;">
+                        <div class="preview-header">
+                            <h3>Ready to upload</h3>
+                            <button class="btn-remove" id="removeBtn">Remove All</button>
+                        </div>
+                        <div class="preview-image-wrapper">
+                            <img id="previewImage" alt="Preview">
+                            <div class="photo-frame"></div>
+                        </div>
+                        <button class="btn-upload" id="uploadBtn">
+                            Upload Photos 📸
+                        </button>
+                    </div>
+
+                    <!-- Success Message -->
+                    <div class="success-message" id="successMessage" style="display: none;">
+                        <div class="success-icon">🎉</div>
+                        <p class="success-text">Photos uploaded successfully!</p>
+                        <p class="success-subtext">Your memories have been saved! 💕</p>
+                    </div>
+
+                    <!-- Photo Gallery -->
+                    <div class="photo-gallery" id="photoGallery">
+                        {% if photos %}
+                        <h3 class="gallery-title">Your Activity 3 Gallery 📸</h3>
+                        <div class="gallery-grid">
+                            {% for photo in photos %}
+                            <div class="gallery-item">
+                                <img src="{{ photo.url }}" alt="Activity memory">
+                                <div class="gallery-overlay">
+                                    <div class="heart-icon">💕</div>
+                                </div>
+                                <button class="btn-delete-photo" data-filename="{{ photo.filename }}">
+                                    <span class="delete-icon">🗑️</span>
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Choice Section -->
+                <div class="choice-section" id="choiceSection">
+                    <!-- Locked State -->
+                    <div class="choice-locked" id="choiceLocked">
+                        <div class="lock-emoji">🔒</div>
+                        <h2 class="lock-title">Locked</h2>
+                        <p class="lock-subtitle">Upload at least one photo to unlock your next decision!</p>
+                    </div>
+
+                    <!-- Unlocked Choice State -->
+                    <div class="choice-unlocked" id="choiceUnlocked" style="display: none;">
+                        <div class="choice-header">
+                            <div class="unlock-emoji">🎉</div>
+                            <h2 class="choice-title">What a Day!</h2>
+                            <p class="choice-subtitle">You've had an amazing adventure so far...</p>
+                        </div>
+
+                        <div class="choice-box">
+                            <div class="choice-icon">🤔</div>
+                            <p class="choice-question">
+                                Are you ready to call it a day and relive all these wonderful memories,<br>
+                                or are you up for one last activity?
+                            </p>
+                        </div>
+
+                        <div class="choice-buttons">
+                            <button id="endDayBtn" class="choice-btn end-day-btn">
+                                <span class="btn-icon">🌙</span>
+                                <span class="btn-text">End the Day</span>
+                                <span class="btn-subtitle">View Today's Memories</span>
+                            </button>
+                            <button id="continueBtn" class="choice-btn continue-btn">
+                                <span class="btn-icon">✨</span>
+                                <span class="btn-text">One More Adventure!</span>
+                                <span class="btn-subtitle">I'm Ready for More</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Riddle Section -->
+                <div class="riddle-section" id="riddleSection" style="display: none;">
+                    <!-- Riddle Header -->
+                    <div class="riddle-intro">
+                        <div class="riddle-intro-icon">🎊</div>
+                        <h2 class="riddle-intro-title">Awesome! Let's Keep Going!</h2>
+                        <p class="riddle-intro-text">Here's your final riddle of the day...</p>
+                    </div>
+
+                    <!-- Riddle Content -->
+                    <div class="riddle-content">
+                        <div class="riddle-header">
+                            <div class="unlock-emoji">🔓</div>
+                            <h2 class="riddle-title">Final Challenge!</h2>
+                            <p class="riddle-subtitle">Solve this riddle to unlock your last destination:</p>
+                        </div>
+
+                        <div class="riddle-box">
+                            <div class="riddle-icon">🤔</div>
+                            <p class="riddle-text">
+                                Create your own riddle here!<br>
+                                Make it creative and fun for your recipient.<br>
+                                Add clues that lead to the next destination.<br>
+                                Personalize it to make the experience memorable!
+                            </p>
+                            <p class="riddle-hint">💡 Tip: The answer is set in app.py (line 512) - currently "shopping"</p>
+                        </div>
+
+                        <div class="riddle-input-container">
+                            <input type="text" id="riddleAnswer" placeholder="Type your answer here..." class="riddle-input">
+                            <button id="submitAnswer" class="btn-submit-answer">Submit Answer ✨</button>
+                        </div>
+
+                        <!-- Correct Answer Message -->
+                        <div class="correct-message" id="correctMessage" style="display: none;">
+                            <div class="correct-icon">🎉</div>
+                            <p class="correct-text">Correct!</p>
+                            <p class="correct-subtext">Time to go shopping!</p>
+                            <button onclick="goToShop()" class="btn-next-location">
+                                Let's go shopping! 🛍️
+                            </button>
+                        </div>
+
+                        <!-- Wrong Answer Message -->
+                        <div class="wrong-message" id="wrongMessage" style="display: none;">
+                            <p class="wrong-text">Not quite! Try again 😊</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- End of Riddle Section -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Add floating animation to photobooth icons
+        const photoboothIcons = document.querySelectorAll('.photobooth-icon');
+        photoboothIcons.forEach((icon, index) => {
+            icon.style.animationDelay = (index * 0.3) + 's';
+        });
+
+        // Add subtle animation to snapshot cards
+        const snapshotCards = document.querySelectorAll('.snapshot-card');
+        snapshotCards.forEach((card, index) => {
+            card.style.animationDelay = (index * 0.2) + 's';
+        });
+
+        // Camera flash effect on page load
+        setTimeout(() => {
+            document.body.style.animation = 'cameraFlash 0.5s ease';
+        }, 500);
+
+        // Photo Upload Functionality
+        const photoInput = document.getElementById('photoInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const removeBtn = document.getElementById('removeBtn');
+        const successMessage = document.getElementById('successMessage');
+        const photoGallery = document.getElementById('photoGallery');
+
+        let selectedFiles = [];
+
+        // Choice lock/unlock elements
+        const choiceLocked = document.getElementById('choiceLocked');
+        const choiceUnlocked = document.getElementById('choiceUnlocked');
+        const riddleSection = document.getElementById('riddleSection');
+
+        // Choice buttons
+        const endDayBtn = document.getElementById('endDayBtn');
+        const continueBtn = document.getElementById('continueBtn');
+
+        // Check if there are already uploaded photos on page load
+        function checkChoiceUnlock() {
+            const galleryGrid = photoGallery.querySelector('.gallery-grid');
+            const hasPhotos = galleryGrid && galleryGrid.children.length > 0;
+
+            if (hasPhotos) {
+                unlockChoice();
+            }
+        }
+
+        // Unlock choice with animation
+        function unlockChoice() {
+            if (choiceUnlocked.style.display === 'none') {
+                // Hide locked state
+                choiceLocked.style.transition = 'all 0.5s ease';
+                choiceLocked.style.opacity = '0';
+                choiceLocked.style.transform = 'scale(0.8)';
+
+                setTimeout(() => {
+                    choiceLocked.style.display = 'none';
+
+                    // Show unlocked choice
+                    choiceUnlocked.style.display = 'block';
+                    choiceUnlocked.style.opacity = '0';
+                    choiceUnlocked.style.transform = 'scale(0.8)';
+
+                    setTimeout(() => {
+                        choiceUnlocked.style.transition = 'all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                        choiceUnlocked.style.opacity = '1';
+                        choiceUnlocked.style.transform = 'scale(1)';
+                    }, 50);
+                }, 500);
+            }
+        }
+
+        // Handle End Day button
+        endDayBtn.addEventListener('click', () => {
+            // Redirect to todaypics.html
+            window.location.href = '/todaypics';
+        });
+
+        // Handle Continue button
+        continueBtn.addEventListener('click', () => {
+            // Hide choice section
+            document.getElementById('choiceSection').style.transition = 'all 0.5s ease';
+            document.getElementById('choiceSection').style.opacity = '0';
+            document.getElementById('choiceSection').style.transform = 'scale(0.9)';
+
+            setTimeout(() => {
+                document.getElementById('choiceSection').style.display = 'none';
+
+                // Show riddle section
+                riddleSection.style.display = 'block';
+                riddleSection.style.opacity = '0';
+                riddleSection.style.transform = 'scale(0.9)';
+
+                setTimeout(() => {
+                    riddleSection.style.transition = 'all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                    riddleSection.style.opacity = '1';
+                    riddleSection.style.transform = 'scale(1)';
+
+                    // Scroll to riddle section
+                    riddleSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 50);
+            }, 500);
+        });
+
+        // Check on page load
+        checkChoiceUnlock();
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => {
+            photoInput.click();
+        });
+
+        // Drag and drop handlers
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files);
+            handleFiles(files);
+        });
+
+        // File input change
+        photoInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            handleFiles(files);
+        });
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+
+            // Filter for image files only
+            selectedFiles = files.filter(file => file.type.startsWith('image/'));
+
+            if (selectedFiles.length === 0) {
+                alert('Please select valid image files');
+                return;
+            }
+
+            // Show preview of first image
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block';
+                setTimeout(() => {
+                    previewContainer.classList.add('show');
+                }, 50);
+            };
+            reader.readAsDataURL(selectedFiles[0]);
+        }
+
+        // Remove button
+        removeBtn.addEventListener('click', () => {
+            selectedFiles = [];
+            photoInput.value = '';
+            previewContainer.classList.remove('show');
+            setTimeout(() => {
+                previewContainer.style.display = 'none';
+            }, 300);
+        });
+
+        // Upload button
+        uploadBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<div class="upload-btn-loading"><div class="spinner"></div> Uploading...</div>';
+
+            try {
+                // Upload all files
+                for (const file of selectedFiles) {
+                    const formData = new FormData();
+                    formData.append('photo', file);
+                    formData.append('page', 'picture');  // Tag photos as picture page
+
+                    const response = await fetch('/upload-photo', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        // Add to gallery
+                        addPhotoToGallery(result.url, result.filename);
+                    } else {
+                        throw new Error(result.error || 'Upload failed');
+                    }
+                }
+
+                // Show success message
+                previewContainer.classList.remove('show');
+                setTimeout(() => {
+                    previewContainer.style.display = 'none';
+                    successMessage.style.display = 'block';
+                    setTimeout(() => {
+                        successMessage.classList.add('show');
+                    }, 50);
+                }, 300);
+
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    successMessage.classList.remove('show');
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                        selectedFiles = [];
+                        photoInput.value = '';
+                    }, 500);
+                }, 3000);
+
+            } catch (error) {
+                alert('Upload failed: ' + error.message);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = 'Upload Photos 📸';
+            }
+        });
+
+        // Add photo to gallery
+        function addPhotoToGallery(url, filename) {
+            // Create gallery if it doesn't exist
+            let galleryGrid = photoGallery.querySelector('.gallery-grid');
+            if (!galleryGrid) {
+                const title = document.createElement('h3');
+                title.className = 'gallery-title';
+                title.textContent = 'Your Activity 3 Gallery 📸';
+                photoGallery.appendChild(title);
+
+                galleryGrid = document.createElement('div');
+                galleryGrid.className = 'gallery-grid';
+                photoGallery.appendChild(galleryGrid);
+            }
+
+            // Create gallery item
+            const galleryItem = document.createElement('div');
+            galleryItem.className = 'gallery-item';
+            galleryItem.innerHTML = `
+                <img src="${url}" alt="Activity memory">
+                <div class="gallery-overlay">
+                    <div class="heart-icon">💕</div>
+                </div>
+                <button class="btn-delete-photo" data-filename="${filename}">
+                    <span class="delete-icon">🗑️</span>
+                </button>
+            `;
+
+            // Add delete handler
+            const deleteBtn = galleryItem.querySelector('.btn-delete-photo');
+            deleteBtn.addEventListener('click', () => {
+                deletePhoto(filename, galleryItem);
+            });
+
+            // Add with animation
+            galleryItem.style.opacity = '0';
+            galleryItem.style.transform = 'scale(0.8)';
+            galleryGrid.appendChild(galleryItem);
+
+            setTimeout(() => {
+                galleryItem.style.transition = 'all 0.5s ease';
+                galleryItem.style.opacity = '1';
+                galleryItem.style.transform = 'scale(1)';
+            }, 50);
+
+            // Unlock choice when first photo is added
+            unlockChoice();
+        }
+
+        // Delete photo function
+        async function deletePhoto(filename, galleryItem) {
+            if (!confirm('Are you sure you want to delete this photo?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/delete-photo/${filename}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Remove with animation
+                    galleryItem.style.transition = 'all 0.3s ease';
+                    galleryItem.style.opacity = '0';
+                    galleryItem.style.transform = 'scale(0.8)';
+
+                    setTimeout(() => {
+                        galleryItem.remove();
+
+                        // Remove gallery if empty
+                        const galleryGrid = photoGallery.querySelector('.gallery-grid');
+                        if (galleryGrid && galleryGrid.children.length === 0) {
+                            photoGallery.innerHTML = '';
+                        }
+                    }, 300);
+                } else {
+                    alert('Failed to delete photo: ' + result.error);
+                }
+            } catch (error) {
+                alert('Failed to delete photo: ' + error.message);
+            }
+        }
+
+        // Add delete handlers for existing photos
+        document.querySelectorAll('.btn-delete-photo').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const filename = e.currentTarget.getAttribute('data-filename');
+                const galleryItem = e.currentTarget.closest('.gallery-item');
+                deletePhoto(filename, galleryItem);
+            });
+        });
+
+        // Riddle Answer Validation
+        const riddleAnswerInput = document.getElementById('riddleAnswer');
+        const submitAnswerBtn = document.getElementById('submitAnswer');
+        const correctMessage = document.getElementById('correctMessage');
+        const wrongMessage = document.getElementById('wrongMessage');
+
+        // Valid answers for the riddle (window shopping / shopping)
+        const validAnswers = ['window shopping', 'windowshopping', 'window-shopping', 'shopping', 'browsing'];
+
+        submitAnswerBtn.addEventListener('click', checkAnswer);
+        riddleAnswerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        function checkAnswer() {
+            const answer = riddleAnswerInput.value.trim().toLowerCase();
+
+            if (validAnswers.includes(answer)) {
+                // Correct answer
+                wrongMessage.style.display = 'none';
+                correctMessage.style.display = 'block';
+
+                setTimeout(() => {
+                    correctMessage.classList.add('show');
+                }, 50);
+
+                riddleAnswerInput.disabled = true;
+                submitAnswerBtn.disabled = true;
+            } else {
+                // Wrong answer
+                wrongMessage.style.display = 'block';
+                setTimeout(() => {
+                    wrongMessage.classList.add('show');
+                }, 50);
+
+                // Shake animation
+                riddleAnswerInput.classList.add('shake');
+                setTimeout(() => {
+                    riddleAnswerInput.classList.remove('shake');
+                }, 500);
+
+                // Hide wrong message after 2 seconds
+                setTimeout(() => {
+                    wrongMessage.classList.remove('show');
+                    setTimeout(() => {
+                        wrongMessage.style.display = 'none';
+                    }, 300);
+                }, 2000);
+            }
+        }
+
+        // Navigate to shop page with API unlock
+        async function goToShop() {
+            try {
+                const response = await fetch('/api/unlock-page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        page: 'shop',
+                        answer: 'shopping'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    window.location.href = result.next_url;
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error unlocking page:', error);
+                alert('Failed to proceed. Please try again.');
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes cameraFlash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; background-color: rgba(255, 255, 255, 0.3); }
+        }
+
+        .photobooth-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .photobooth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .photobooth-emoji {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .photobooth-header h1 {
+            font-size: 2.5rem;
+            color: #ff69b4;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .photobooth-decoration {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .photobooth-icon {
+            font-size: 2rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .photobooth-message {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+            margin: 1.5rem 0;
+            line-height: 1.6;
+        }
+
+        .photobooth-divider {
+            text-align: center;
+            font-size: 2rem;
+            margin: 2rem 0;
+        }
+
+        .photobooth-subtitle {
+            text-align: center;
+            font-size: 1.3rem;
+            color: #666;
+            margin: 1.5rem 0;
+            font-weight: 500;
+        }
+
+        .location-box {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 2px solid #f0f0f0;
+        }
+
+        .location-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .location-name {
+            font-size: 2rem;
+            color: #333;
+            margin: 0.5rem 0;
+            font-weight: bold;
+        }
+
+        .location-place {
+            font-size: 1.2rem;
+            color: #999;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+
+        .solace-image-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 1.5rem auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .solace-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            transition: transform 0.3s ease;
+        }
+
+        .solace-image:hover {
+            transform: scale(1.02);
+        }
+
+        .location-description {
+            font-size: 1.1rem;
+            color: #666;
+            margin-top: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .photobooth-feature-box {
+            background: linear-gradient(135deg, #8b7355 0%, #5d4e37 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(139, 115, 85, 0.3);
+        }
+
+        .feature-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+        }
+
+        .badge-icon {
+            font-size: 1.2rem;
+        }
+
+        .badge-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .photobooth-tagline {
+            font-size: 2rem;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .photobooth-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .snapshot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .snapshot-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .snapshot-card.vintage-card {
+            background: linear-gradient(135deg, #f5e6d3 0%, #e8d5c4 100%);
+            border: 2px solid #d4c5b9;
+        }
+
+        .snapshot-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+
+        .snapshot-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .snapshot-title {
+            font-size: 1.2rem;
+            color: #333;
+            margin: 0.5rem 0;
+        }
+
+        .snapshot-text {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .photobooth-action-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);
+        }
+
+        .photobooth-action-box.vintage-box {
+            background: linear-gradient(135deg, #6a5d4d 0%, #4a3f35 100%);
+            box-shadow: 0 10px 30px rgba(106, 93, 77, 0.3);
+        }
+
+        .action-icon-large {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .action-title {
+            font-size: 1.8rem;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .action-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            opacity: 0.95;
+        }
+
+        .photobooth-tips {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+        }
+
+        .tip-emoji {
+            font-size: 1.5rem;
+        }
+
+        .tip-text {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .memory-quote-box {
+            background: #fff;
+            border-left: 4px solid #ff69b4;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .memory-quote-box.vintage-quote {
+            background: linear-gradient(135deg, #f5ebe0 0%, #ede0d4 100%);
+            border-left: 4px solid #8b7355;
+        }
+
+        .quote-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .memory-quote {
+            font-size: 1.2rem;
+            font-style: italic;
+            color: #555;
+            margin: 1rem 0;
+            line-height: 1.6;
+        }
+
+        .quote-author {
+            text-align: right;
+            color: #999;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .photobooth-footer {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #8b7355;
+            margin-top: 2rem;
+            font-weight: 600;
+        }
+
+        .visit-link-box {
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .visit-text {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .visit-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #8b7355 0%, #5d4e37 100%);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 115, 85, 0.3);
+        }
+
+        .visit-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 115, 85, 0.4);
+        }
+
+        /* Choice Section Styles */
+        .choice-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 3rem 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .choice-locked, .choice-unlocked {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .choice-header {
+            margin-bottom: 2rem;
+        }
+
+        .choice-title {
+            font-size: 2rem;
+            color: #333;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .choice-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin: 0.5rem 0;
+        }
+
+        .choice-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .choice-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .choice-question {
+            font-size: 1.3rem;
+            color: #333;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .choice-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .choice-btn {
+            flex: 1;
+            min-width: 250px;
+            max-width: 350px;
+            padding: 2rem 1.5rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .end-day-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .end-day-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(240, 147, 251, 0.3);
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(240, 147, 251, 0.4);
+        }
+
+        .choice-btn .btn-icon {
+            font-size: 2.5rem;
+        }
+
+        .choice-btn .btn-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .choice-btn .btn-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Riddle Section Updates */
+        .riddle-intro {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .riddle-intro-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .riddle-intro-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .riddle-intro-text {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .riddle-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .photobooth-header h1 {
+                font-size: 2rem;
+            }
+
+            .snapshot-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .photobooth-tagline {
+                font-size: 1.5rem;
+            }
+
+            .action-title {
+                font-size: 1.5rem;
+            }
+
+            .location-name {
+                font-size: 1.6rem;
+            }
+
+            .solace-image-container {
+                margin: 1rem auto;
+            }
+
+            .photobooth-container {
+                padding: 1rem;
+            }
+
+            .choice-buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .choice-btn {
+                min-width: 100%;
+                padding: 1.5rem 1rem;
+            }
+
+            .choice-question {
+                font-size: 1.1rem;
+            }
+
+            .choice-title {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</body>
+</html>

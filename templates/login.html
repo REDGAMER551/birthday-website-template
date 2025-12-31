@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Landing Page -->
+    <div id="landingPage">
+        <div class="passcode-container">
+            <form method="POST" id="passcodeForm">
+                <div class="passcode-box">
+                    <div class="image-placeholder">
+                        <img src="{{ url_for('static', filename='images/loginimage.jpg') }}" alt="Birthday Image">
+                    </div>
+                    <div class="passcode-label">Enter Passcode</div>
+                    <div class="passcode-display" id="passcodeDisplay"></div>
+                    <input type="hidden" name="passcode" id="passcodeInput">
+                    <div class="keypad">
+                        <button type="button" class="key" onclick="addDigit('1')">1</button>
+                        <button type="button" class="key" onclick="addDigit('2')">2</button>
+                        <button type="button" class="key" onclick="addDigit('3')">3</button>
+                        <button type="button" class="key" onclick="addDigit('4')">4</button>
+                        <button type="button" class="key" onclick="addDigit('5')">5</button>
+                        <button type="button" class="key" onclick="addDigit('6')">6</button>
+                        <button type="button" class="key" onclick="addDigit('7')">7</button>
+                        <button type="button" class="key" onclick="addDigit('8')">8</button>
+                        <button type="button" class="key" onclick="addDigit('9')">9</button>
+                        <button type="button" class="key action-key back-key" onclick="removeDigit()">
+                            <span class="key-icon">⌫</span>
+                            <span class="key-label">Back</span>
+                        </button>
+                        <button type="button" class="key zero" onclick="addDigit('0')">0</button>
+                        <button type="button" class="key action-key enter-key" onclick="submitPasscode()">
+                            <span class="key-icon">↵</span>
+                            <span class="key-label">Enter</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="error-message" id="errorMessage">{% if error %}{{ error }}{% endif %}</div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Passcode functionality
+        let enteredPasscode = '';
+
+        function addDigit(digit) {
+            if (enteredPasscode.length < 6) {
+                enteredPasscode += digit;
+                updateDisplay();
+            }
+        }
+
+        function removeDigit() {
+            if (enteredPasscode.length > 0) {
+                enteredPasscode = enteredPasscode.slice(0, -1);
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            const display = document.getElementById('passcodeDisplay');
+            display.textContent = '•'.repeat(enteredPasscode.length);
+        }
+
+        function submitPasscode() {
+            if (enteredPasscode.length >= 4) {
+                document.getElementById('passcodeInput').value = enteredPasscode;
+                document.getElementById('passcodeForm').submit();
+            }
+        }
+
+        // Allow Enter key to submit
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                submitPasscode();
+            } else if (event.key === 'Backspace') {
+                removeDigit();
+            } else if (event.key >= '0' && event.key <= '9') {
+                addDigit(event.key);
+            }
+        });
+
+        // Clear passcode on error
+        {% if error %}
+        setTimeout(() => {
+            enteredPasscode = '';
+            updateDisplay();
+            document.getElementById('errorMessage').textContent = '';
+        }, 1500);
+        {% endif %}
+    </script>
+</body>
+</html>
